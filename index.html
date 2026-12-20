@@ -1,0 +1,989 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Генетический конструктор — учебный проект по биологии</title>
+<style>
+  :root{
+    --bg:#f6f7f5;
+    --surface:#ffffff;
+    --surface-2:#f0f2ef;
+    --line:#dde2dc;
+    --line-strong:#c5cdc4;
+    --text:#22302a;
+    --muted:#6b7a72;
+    --accent:#3f6b57;
+    --accent-soft:#e6efe9;
+    --accent-2:#8a6d4b;
+    --ok:#3f6b57;
+    --warn:#9a6b2f;
+    --radius:10px;
+    --shadow:0 1px 2px rgba(30,45,38,.06);
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;
+    font-family:"Georgia", "Times New Roman", serif;
+    background:var(--bg);
+    color:var(--text);
+    line-height:1.65;
+    font-size:16px;
+  }
+  .sans{font-family:"Segoe UI", Roboto, Arial, sans-serif}
+  header{
+    position:sticky;top:0;z-index:50;
+    background:rgba(246,247,245,.94);
+    backdrop-filter:blur(6px);
+    border-bottom:1px solid var(--line);
+  }
+  .wrap{max-width:1080px;margin:0 auto;padding:0 22px}
+  .topbar{display:flex;align-items:center;justify-content:space-between;padding:14px 0;gap:16px;flex-wrap:wrap}
+  .logo{display:flex;align-items:center;gap:10px;font-family:"Segoe UI",Arial,sans-serif;font-weight:600;font-size:1rem;letter-spacing:.1px}
+  .logo .mark{
+    width:30px;height:30px;border-radius:8px;
+    background:var(--accent-soft);
+    border:1px solid var(--line-strong);
+    display:grid;place-items:center;font-size:.95rem;color:var(--accent);
+    font-family:"Segoe UI",Arial,sans-serif;
+  }
+  nav{display:flex;gap:2px;flex-wrap:wrap;font-family:"Segoe UI",Arial,sans-serif}
+  nav button{
+    background:transparent;border:none;color:var(--muted);
+    padding:8px 12px;border-radius:8px;cursor:pointer;font-size:.9rem;
+    transition:background .15s, color .15s;
+  }
+  nav button:hover{color:var(--text);background:var(--surface-2)}
+  nav button.active{color:var(--accent);background:var(--accent-soft);font-weight:600}
+  main{padding:30px 0 70px}
+  section.page{display:none}
+  section.page.active{display:block}
+
+  h1{font-size:1.9rem;font-weight:400;margin:.2em 0 .35em;line-height:1.25;letter-spacing:-.01em}
+  h2{font-size:1.25rem;font-weight:600;margin:1.4em 0 .5em;font-family:"Segoe UI",Arial,sans-serif}
+  h3{font-size:1rem;font-weight:600;margin:1em 0 .35em;font-family:"Segoe UI",Arial,sans-serif}
+  p{color:#33423b}
+  .lead{font-size:1.05rem;color:#46564e;max-width:760px}
+  .muted{color:var(--muted)}
+
+  /* HERO */
+  .hero{
+    display:grid;grid-template-columns:1.25fr .75fr;gap:30px;align-items:center;
+    background:var(--surface);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    padding:30px 30px 28px;
+    margin-bottom:26px;
+    box-shadow:var(--shadow);
+  }
+  @media(max-width:820px){.hero{grid-template-columns:1fr;padding:22px}}
+  .hero .eyebrow{
+    font-family:"Segoe UI",Arial,sans-serif;
+    font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;
+    color:var(--accent);margin-bottom:10px;font-weight:600;
+  }
+  .hero h1{font-size:1.85rem;margin-top:0}
+  .hero-art{
+    height:190px;border-radius:8px;overflow:hidden;
+    background:var(--surface-2);
+    border:1px solid var(--line);
+    position:relative;
+  }
+  .hero-art .grid-art{
+    position:absolute;inset:0;
+    background-image:
+      linear-gradient(var(--line) 1px, transparent 1px),
+      linear-gradient(90deg, var(--line) 1px, transparent 1px);
+    background-size:22px 22px;
+    opacity:.7;
+  }
+  .hero-art .caption{
+    position:absolute;bottom:10px;left:12px;right:12px;
+    font-family:"Segoe UI",Arial,sans-serif;font-size:.78rem;color:var(--muted);
+    background:rgba(255,255,255,.85);padding:4px 8px;border-radius:6px;
+    border:1px solid var(--line);
+  }
+
+  /* CARDS */
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin:16px 0 6px}
+  .card{
+    background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+    padding:16px 18px;box-shadow:var(--shadow);
+  }
+  .card .num{
+    font-family:"Segoe UI",Arial,sans-serif;font-size:.75rem;color:var(--accent);
+    font-weight:700;letter-spacing:.05em;
+  }
+  .card h3{margin:.35em 0 .3em;font-size:.98rem}
+  .card p{font-size:.9rem;color:#4a5a52;margin:0}
+
+  /* PANEL */
+  .panel{
+    background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+    padding:20px 22px;margin:16px 0;box-shadow:var(--shadow);
+  }
+  .panel h2:first-child, .panel h3:first-child{margin-top:0}
+  .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  @media(max-width:820px){.grid-2,.grid-3{grid-template-columns:1fr}}
+
+  /* FORM */
+  label{
+    display:block;font-family:"Segoe UI",Arial,sans-serif;font-size:.8rem;
+    color:var(--muted);margin-bottom:5px;font-weight:600;letter-spacing:.02em;
+  }
+  select,input[type=text]{
+    width:100%;padding:9px 11px;border-radius:8px;
+    border:1px solid var(--line-strong);background:#fff;color:var(--text);
+    font-size:.93rem;font-family:"Segoe UI",Arial,sans-serif;outline:none;
+    transition:border-color .15s, box-shadow .15s;
+  }
+  select:focus,input:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(63,107,87,.12)}
+  button.btn{
+    background:var(--accent);border:1px solid var(--accent);color:#fff;
+    font-family:"Segoe UI",Arial,sans-serif;font-weight:600;
+    padding:9px 16px;border-radius:8px;cursor:pointer;font-size:.9rem;
+    transition:background .15s;
+  }
+  button.btn:hover{background:#355c49}
+  button.btn.ghost{background:transparent;border:1px solid var(--line-strong);color:var(--text);font-weight:500}
+  button.btn.ghost:hover{background:var(--surface-2)}
+  button.btn.small{padding:6px 11px;font-size:.82rem}
+  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+
+  /* PUNNETT */
+  .punnett-wrap{overflow-x:auto;margin-top:14px}
+  table.punnett{border-collapse:collapse;font-family:"Segoe UI",Arial,sans-serif;font-size:.9rem;min-width:280px}
+  table.punnett th,table.punnett td{
+    border:1px solid var(--line-strong);padding:10px 14px;text-align:center;min-width:74px;
+    background:#fff;
+  }
+  table.punnett th{background:var(--surface-2);color:var(--text);font-weight:600}
+  table.punnett td.genotype{color:var(--accent);font-weight:600;font-family:Consolas,monospace}
+  table.punnett td.phenotype{color:#6b5a3a;font-size:.8rem}
+  .cell-duo{display:flex;flex-direction:column;gap:2px;align-items:center}
+
+  /* STATS */
+  .result-block{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px}
+  @media(max-width:820px){.result-block{grid-template-columns:1fr}}
+  .stat-list{list-style:none;padding:0;margin:0;font-family:"Segoe UI",Arial,sans-serif}
+  .stat-list li{
+    display:flex;justify-content:space-between;gap:10px;
+    padding:8px 0;border-bottom:1px solid var(--line);font-size:.9rem;
+  }
+  .stat-list li:last-child{border-bottom:none}
+  .stat-list .k{color:#4a5a52}
+  .stat-list .v{font-weight:600;color:var(--accent);font-family:Consolas,monospace}
+
+  .interp{
+    margin-top:14px;background:var(--surface-2);border-left:3px solid var(--accent);
+    padding:12px 14px;border-radius:6px;font-size:.93rem;color:#3a4a42;
+  }
+
+  /* EXAMPLES */
+  .example-item{
+    background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+    padding:14px 16px;margin-bottom:10px;cursor:pointer;transition:border-color .15s, background .15s;
+    box-shadow:var(--shadow);
+  }
+  .example-item:hover{border-color:var(--accent);background:#fbfcfa}
+  .example-item .title{font-family:"Segoe UI",Arial,sans-serif;font-weight:600;color:var(--text);margin-bottom:4px;font-size:.95rem}
+  .example-item .desc{font-size:.88rem;color:var(--muted)}
+
+  /* SAVED */
+  .saved-item{
+    display:flex;justify-content:space-between;align-items:center;gap:10px;
+    background:var(--surface-2);border:1px solid var(--line);border-radius:8px;
+    padding:10px 14px;margin-bottom:8px;
+  }
+  .saved-item .name{font-family:"Segoe UI",Arial,sans-serif;font-weight:600;font-size:.9rem}
+  .saved-item .meta{font-size:.8rem;color:var(--muted);font-family:"Segoe UI",Arial,sans-serif}
+
+  /* ACCORDION */
+  .accordion{border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;margin-bottom:10px;background:var(--surface);box-shadow:var(--shadow)}
+  .accordion summary{
+    cursor:pointer;padding:13px 16px;font-family:"Segoe UI",Arial,sans-serif;
+    font-weight:600;color:var(--text);list-style:none;
+    display:flex;justify-content:space-between;align-items:center;font-size:.95rem;
+  }
+  .accordion summary::-webkit-details-marker{display:none}
+  .accordion summary:after{content:"+";color:var(--accent);font-weight:600;font-size:1.1rem}
+  .accordion[open] summary:after{content:"–"}
+  .accordion .body{padding:0 16px 14px;color:#46564e;font-size:.92rem}
+  .accordion .body ul{padding-left:1.2em}
+
+  /* TERMS */
+  .term-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+  .term{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px;box-shadow:var(--shadow)}
+  .term b{font-family:"Segoe UI",Arial,sans-serif;color:var(--accent);display:block;margin-bottom:4px;font-size:.92rem}
+  .term span{font-size:.88rem;color:#4a5a52}
+
+  footer{border-top:1px solid var(--line);padding:22px 0;color:var(--muted);font-size:.85rem;text-align:center;font-family:"Segoe UI",Arial,sans-serif}
+  .tag{display:inline-block;background:var(--surface-2);color:#4a5a52;border:1px solid var(--line);border-radius:999px;padding:2px 10px;font-size:.75rem;margin:0 4px 4px 0}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap topbar">
+    <div class="logo">
+      <span class="mark"> </span>
+      <span>Генетический конструктор</span>
+    </div>
+    <nav id="nav">
+      <button data-page="home" class="active">Главная</button>
+      <button data-page="theory">Теория</button>
+      <button data-page="constructor">Конструктор</button>
+      <button data-page="examples">Примеры</button>
+      <button data-page="help">Справка</button>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <!-- ГЛАВНАЯ -->
+  <section class="page active" id="page-home">
+    <div class="hero">
+      <div>
+        <div class="eyebrow">Индивидуальный проект · Колчина Диана 10В класс</div>
+        <h1>Конструктор наследования признаков человека</h1>
+        <p class="lead">Интерактивный ресурс, который соединяет классические законы Менделя с признаками человека. Выбирайте признак, задавайте генотипы родителей, переключайте тип доминирования — и получайте решётку Пеннета, соотношения и интерпретацию.</p>
+        <div class="row" style="margin-top:18px">
+          <button class="btn" data-goto="constructor">Открыть конструктор</button>
+          <button class="btn ghost" data-goto="examples">Примеры задач</button>
+        </div>
+      </div>
+    </div>
+
+    <h2>Возможности ресурса</h2>
+    <div class="cards">
+      <div class="card">
+        <div class="num">01</div>
+        <h3>Скрещивание различных признаков человека</h3>
+        <p>Цвет глаз и волос, форма мочки уха, сворачивание языка, резус-фактор, группы крови.</p>
+      </div>
+      <div class="card">
+        <div class="num">02</div>
+        <h3>Учет типов взаимодействия</h3>
+        <p>Полное доминирование, неполное доминирование, кодоминирование.</p>
+      </div>
+      <div class="card">
+        <div class="num">03</div>
+        <h3>Создание решётки Пеннета</h3>
+        <p>Автоматическое построение, соотношения генотипов и фенотипов, интерпретация.</p>
+      </div>
+      <div class="card">
+        <div class="num">04</div>
+        <h3>Сохранение сценариев</h3>
+        <p>Модели сохраняются в браузере и доступны при следующем открытии.</p>
+      </div>
+    </div>
+
+    <h2>Структура сайта</h2>
+    <div class="panel">
+      <p><b>Теория</b> — словарь понятий: генотип, фенотип, доминантность, рецессивность, сцепленное наследование.</p>
+      <p><b>Конструктор</b> — интерактивная рабочая область для моделирования скрещиваний.</p>
+      <p><b>Примеры</b> — готовые сценарии по признакам человека с загрузкой в конструктор.</p>
+      <p><b>Справка</b> — правила работы, ограничения модели, рекомендации.</p>
+    </div>
+  </section>
+
+  <!-- ТЕОРИЯ -->
+  <section class="page" id="page-theory">
+    <h1>Теория</h1>
+    <p class="lead">Краткий словарь понятий, необходимых для работы с конструктором.</p>
+
+    <div class="term-grid">
+      <div class="term"><b>Генотип</b><span>Совокупность аллелей, определяющих развитие признака: AA, Aa, aa.</span></div>
+      <div class="term"><b>Фенотип</b><span>Внешнее проявление признака, формирующееся при взаимодействии генотипа и среды.</span></div>
+      <div class="term"><b>Аллели</b><span>Различные варианты одного гена. Доминантный обозначается заглавной буквой, рецессивный — строчной.</span></div>
+      <div class="term"><b>Доминантность</b><span>Способность аллеля проявляться в фенотипе как в гомо-, так и в гетерозиготном состоянии.</span></div>
+      <div class="term"><b>Рецессивность</b><span>Проявление аллеля только в гомозиготном состоянии (aa).</span></div>
+      <div class="term"><b>Полное доминирование</b><span>Гетерозигота Aa фенотипически неотличима от AA. Расщепление 3:1 во втором поколении.</span></div>
+      <div class="term"><b>Неполное доминирование</b><span>У гетерозиготы проявляется промежуточный фенотип. Расщепление по фенотипу совпадает с расщеплением по генотипу.</span></div>
+      <div class="term"><b>Кодоминирование</b><span>Оба аллеля проявляются независимо. Пример — группа крови AB.</span></div>
+      <div class="term"><b>Чистота гамет</b><span>В каждую гамету попадает только один аллель из пары. Основа расчёта вероятностей.</span></div>
+      <div class="term"><b>Сцепленное наследование</b><span>Гены одной хромосомы наследуются преимущественно вместе. В модели учитывается как ограничение числа независимых комбинаций.</span></div>
+    </div>
+
+    <div class="panel">
+      <h3>Законы Менделя, которые воспроизводит модель</h3>
+      <p><b>Первый закон.</b> При скрещивании гомозигот AA × aa все потомки гетерозиготны Aa и проявляют доминантный фенотип.</p>
+      <p><b>Второй закон.</b> При скрещивании гетерозигот Aa × Aa наблюдается расщепление 3:1 по фенотипу и 1:2:1 по генотипу при полном доминировании.</p>
+      <p><b>Третий закон.</b> Для нескольких несцепленных признаков расщепления комбинируются независимо.</p>
+    </div>
+  </section>
+
+  <!-- КОНСТРУКТОР -->
+  <section class="page" id="page-constructor">
+    <h1>Конструктор скрещивания</h1>
+    <p class="lead">Выберите признак, задайте генотипы родителей и тип взаимодействия аллелей. Результат появится ниже.</p>
+
+    <div class="panel">
+      <div class="grid-3">
+        <div>
+          <label for="traitSelect">Признак человека</label>
+          <select id="traitSelect"></select>
+        </div>
+        <div>
+          <label for="domMode">Тип взаимодействия аллелей</label>
+          <select id="domMode">
+            <option value="complete">Полное доминирование</option>
+            <option value="incomplete">Неполное доминирование</option>
+            <option value="codominant">Кодоминирование</option>
+          </select>
+        </div>
+        <div>
+          <label for="scenarioName">Название сценария</label>
+          <input type="text" id="scenarioName" placeholder="Например, «Цвет глаз — Aa × Aa»">
+        </div>
+      </div>
+
+      <div class="grid-2" style="margin-top:16px">
+        <div>
+          <label for="motherGenotype">Генотип матери</label>
+          <select id="motherGenotype"></select>
+        </div>
+        <div>
+          <label for="fatherGenotype">Генотип отца</label>
+          <select id="fatherGenotype"></select>
+        </div>
+      </div>
+
+      <div class="row" style="margin-top:18px">
+        <button class="btn" id="calcBtn">Рассчитать скрещивание</button>
+        <button class="btn ghost" id="saveBtn">Сохранить сценарий</button>
+        <button class="btn ghost" id="clearBtn">Сбросить</button>
+      </div>
+    </div>
+
+    <div class="panel" id="resultPanel" style="display:none">
+      <h2 id="resultTitle">Результат скрещивания</h2>
+      <p class="muted" id="resultSubtitle"></p>
+
+      <div class="punnett-wrap">
+        <table class="punnett" id="punnettTable"></table>
+      </div>
+
+      <div class="result-block">
+        <div>
+          <h3>Соотношение генотипов</h3>
+          <ul class="stat-list" id="genotypeStats"></ul>
+        </div>
+        <div>
+          <h3>Соотношение фенотипов</h3>
+          <ul class="stat-list" id="phenotypeStats"></ul>
+        </div>
+      </div>
+
+      <div class="interp" id="interpretation"></div>
+    </div>
+
+    <div class="panel" id="savedPanel">
+      <h2>Сохранённые сценарии</h2>
+      <p class="muted" id="savedEmpty">Пока нет сохранённых сценариев. Настройте скрещивание и нажмите «Сохранить сценарий».</p>
+      <div id="savedList"></div>
+    </div>
+  </section>
+
+  <!-- ПРИМЕРЫ -->
+  <section class="page" id="page-examples">
+    <h1>Примеры типовых задач</h1>
+    <p class="lead">Готовые сценарии по признакам человека. Нажмите на пример, чтобы загрузить его в конструктор.</p>
+    <div id="examplesList"></div>
+  </section>
+
+  <!-- СПРАВКА -->
+  <section class="page" id="page-help">
+    <h1>Справка</h1>
+    <p class="lead">Правила работы с конструктором, ограничения модели и рекомендации.</p>
+
+    <details class="accordion" open>
+      <summary>Как работать с конструктором</summary>
+      <div class="body">
+        <ol>
+          <li>Выберите признак человека в списке «Признак человека».</li>
+          <li>Задайте генотипы матери и отца.</li>
+          <li>Выберите тип взаимодействия аллелей.</li>
+          <li>Нажмите «Рассчитать скрещивание» — появится решётка Пеннета, соотношения и интерпретация.</li>
+          <li>При необходимости введите название сценария и нажмите «Сохранить сценарий».</li>
+        </ol>
+      </div>
+    </details>
+
+    <details class="accordion">
+      <summary>Ограничения модели</summary>
+      <div class="body">
+        <p>Модель упрощена до школьного уровня и не учитывает:</p>
+        <ul>
+          <li>множественные аллели и сложные взаимодействия генов (эпистаз, полимерия);</li>
+          <li>пенетрантность и экспрессивность признака;</li>
+          <li>влияние среды на формирование фенотипа;</li>
+          <li>полное сцепление генов и кроссинговер;</li>
+          <li>генетические и хромосомные заболевания.</li>
+        </ul>
+        <p>Расчёты вероятностей основаны на принципе чистоты гамет и равновероятности исходов.</p>
+      </div>
+    </details>
+
+    <details class="accordion">
+      <summary>Рекомендации для организации работы</summary>
+      <div class="body">
+        <p>Конструктор удобно использовать на этапе практической деятельности:</p>
+        <ul>
+          <li>для проверки гипотез о расщеплении в первом и втором поколениях;</li>
+          <li>для сравнения полного и неполного доминирования на одном признаке;</li>
+          <li>для обсуждения кодоминирования на примере групп крови;</li>
+          <li>для организации мини-исследования с сохранением сценариев.</li>
+        </ul>
+      </div>
+    </details>
+
+    <details class="accordion">
+      <summary>Технические требования</summary>
+      <div class="body">
+        <p>Ресурс работает в современном браузере без установки дополнительного программного обеспечения. Сохранение сценариев выполняется локально в браузере (localStorage) и не передаётся на сервер.</p>
+      </div>
+    </details>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <div>
+      <span class="tag">Генетика человека</span>
+      <span class="tag">10 класс</span>
+      <span class="tag">Интерактивный конструктор</span>
+    </div>
+    <p style="margin-top:10px">Индивидуальный проект · Конструктор наследования признаков человека · 2026</p>
+  </div>
+</footer>
+
+<script>
+/* ===================== ДАННЫЕ ПРИЗНАКОВ ===================== */
+const TRAITS = [
+  {
+    id: "eyeColor",
+    name: "Цвет глаз (карие / голубые)",
+    gene: "B",
+    alleles: ["B","b"],
+    dominant: "B",
+    recessive: "b",
+    phenoMap: {
+      "BB": "Карие глаза",
+      "Bb": "Карие глаза",
+      "bb": "Голубые глаза"
+    },
+    incompleteMap: {
+      "BB": "Карие глаза",
+      "Bb": "Светло-карие глаза (промежуточный фенотип)",
+      "bb": "Голубые глаза"
+    },
+    codominantMap: {
+      "BB": "Карие глаза",
+      "Bb": "Каре-голубой (мозаичный) фенотип",
+      "bb": "Голубые глаза"
+    },
+    note: "Упрощённая модель: в реальности цвет глаз определяется несколькими генами."
+  },
+  {
+    id: "hairColor",
+    name: "Цвет волос (тёмные / светлые)",
+    gene: "D",
+    alleles: ["D","d"],
+    dominant: "D",
+    recessive: "d",
+    phenoMap: {
+      "DD": "Тёмные волосы",
+      "Dd": "Тёмные волосы",
+      "dd": "Светлые волосы"
+    },
+    incompleteMap: {
+      "DD": "Тёмные волосы",
+      "Dd": "Русые волосы (промежуточный фенотип)",
+      "dd": "Светлые волосы"
+    },
+    codominantMap: {
+      "DD": "Тёмные волосы",
+      "Dd": "Тёмно-светлый (двуцветный) фенотип",
+      "dd": "Светлые волосы"
+    },
+    note: "Упрощённая модель для демонстрации доминирования."
+  },
+  {
+    id: "tongue",
+    name: "Способность сворачивать язык в трубочку",
+    gene: "T",
+    alleles: ["T","t"],
+    dominant: "T",
+    recessive: "t",
+    phenoMap: {
+      "TT": "Сворачивает язык",
+      "Tt": "Сворачивает язык",
+      "tt": "Не сворачивает язык"
+    },
+    incompleteMap: {
+      "TT": "Сворачивает язык",
+      "Tt": "Сворачивает язык частично",
+      "tt": "Не сворачивает язык"
+    },
+    codominantMap: {
+      "TT": "Сворачивает язык",
+      "Tt": "Проявляет оба варианта признака",
+      "tt": "Не сворачивает язык"
+    },
+    note: "Классический пример доминантного признака человека."
+  },
+  {
+    id: "earlobe",
+    name: "Форма мочки уха (свободная / приросшая)",
+    gene: "E",
+    alleles: ["E","e"],
+    dominant: "E",
+    recessive: "e",
+    phenoMap: {
+      "EE": "Свободная мочка",
+      "Ee": "Свободная мочка",
+      "ee": "Приросшая мочка"
+    },
+    incompleteMap: {
+      "EE": "Свободная мочка",
+      "Ee": "Частично свободная мочка",
+      "ee": "Приросшая мочка"
+    },
+    codominantMap: {
+      "EE": "Свободная мочка",
+      "Ee": "Промежуточный вариант",
+      "ee": "Приросшая мочка"
+    },
+    note: "Доминантный признак — свободная мочка уха."
+  },
+  {
+    id: "rh",
+    name: "Резус-фактор (Rh+ / Rh−)",
+    gene: "R",
+    alleles: ["R","r"],
+    dominant: "R",
+    recessive: "r",
+    phenoMap: {
+      "RR": "Резус-положительный (Rh+)",
+      "Rr": "Резус-положительный (Rh+)",
+      "rr": "Резус-отрицательный (Rh−)"
+    },
+    incompleteMap: {
+      "RR": "Rh+",
+      "Rr": "Rh+ (ослабленное проявление)",
+      "rr": "Rh−"
+    },
+    codominantMap: {
+      "RR": "Rh+",
+      "Rr": "Rh+ с проявлением обоих аллелей",
+      "rr": "Rh−"
+    },
+    note: "Резус-положительный аллель доминирует над резус-отрицательным."
+  },
+  {
+    id: "bloodGroup",
+    name: "Группа крови (A / B / AB / O)",
+    gene: "I",
+    alleles: ["A","B","O"],
+    dominant: "A",
+    recessive: "O",
+    phenoMap: {
+      "AA": "Группа крови A",
+      "AO": "Группа крови A",
+      "BB": "Группа крови B",
+      "BO": "Группа крови B",
+      "AB": "Группа крови AB",
+      "OO": "Группа крови O"
+    },
+    incompleteMap: {
+      "AA": "Группа крови A",
+      "AO": "Группа крови A",
+      "BB": "Группа крови B",
+      "BO": "Группа крови B",
+      "AB": "Группа крови AB (кодоминирование)",
+      "OO": "Группа крови O"
+    },
+    codominantMap: {
+      "AA": "Группа крови A",
+      "AO": "Группа крови A",
+      "BB": "Группа крови B",
+      "BO": "Группа крови B",
+      "AB": "Группа крови AB (кодоминирование)",
+      "OO": "Группа крови O"
+    },
+    note: "Упрощённая модель: аллели A и B кодоминантны, аллель O рецессивен."
+  }
+];
+
+/* ===================== ПРИМЕРЫ ===================== */
+const EXAMPLES = [
+  {
+    title: "Карие и голубые глаза: Bb × Bb",
+    desc: "Моногибридное скрещивание гетерозигот при полном доминировании. Ожидаемое расщепление 3:1 по фенотипу.",
+    traitId: "eyeColor",
+    mother: "Bb",
+    father: "Bb",
+    mode: "complete"
+  },
+  {
+    title: "Неполное доминирование: русые волосы",
+    desc: "Скрещивание гетерозигот Dd × Dd при неполном доминировании. Промежуточный фенотип — русые волосы.",
+    traitId: "hairColor",
+    mother: "Dd",
+    father: "Dd",
+    mode: "incomplete"
+  },
+  {
+    title: "Группы крови: AB × OO",
+    desc: "Кодоминирование аллелей A и B. У потомков возможны группы A и B.",
+    traitId: "bloodGroup",
+    mother: "AB",
+    father: "OO",
+    mode: "codominant"
+  },
+  {
+    title: "Резус-фактор: Rh+ (Rr) × Rh− (rr)",
+    desc: "Анализирующее скрещивание гетерозиготы с рецессивной гомозиготой. Расщепление 1:1.",
+    traitId: "rh",
+    mother: "Rr",
+    father: "rr",
+    mode: "complete"
+  },
+  {
+    title: "Способность сворачивать язык: Tt × tt",
+    desc: "Проверка доминантного признака в анализирующем скрещивании.",
+    traitId: "tongue",
+    mother: "Tt",
+    father: "tt",
+    mode: "complete"
+  },
+  {
+    title: "Мочка уха: EE × ee",
+    desc: "Первый закон Менделя — единообразие гибридов первого поколения.",
+    traitId: "earlobe",
+    mother: "EE",
+    father: "ee",
+    mode: "complete"
+  }
+];
+
+/* ===================== УТИЛИТЫ ===================== */
+const $ = (sel) => document.querySelector(sel);
+const $$ = (sel) => document.querySelectorAll(sel);
+
+function getTrait(id){ return TRAITS.find(t => t.id === id); }
+
+function getPhenotype(trait, genotype, mode){
+  if (mode === "incomplete" && trait.incompleteMap && trait.incompleteMap[genotype]) return trait.incompleteMap[genotype];
+  if (mode === "codominant" && trait.codominantMap && trait.codominantMap[genotype]) return trait.codominantMap[genotype];
+  return trait.phenoMap[genotype] || genotype;
+}
+
+function normalizeGenotype(trait, g){
+  if (trait.id === "bloodGroup"){
+    if (g === "OA") return "AO";
+    if (g === "OB") return "BO";
+  }
+  return g;
+}
+
+function splitGenotype(trait, genotype){
+  const arr = genotype.split("");
+  return [arr[0], arr[1]];
+}
+
+function combineAlleles(trait, a1, a2){
+  let g = a1 + a2;
+  if (trait.id === "bloodGroup"){
+    if (g === "OA") g = "AO";
+    if (g === "OB") g = "BO";
+    if (g === "BA") g = "AB";
+  }
+  return g;
+}
+
+/* ===================== НАВИГАЦИЯ ===================== */
+function switchPage(page){
+  $$("section.page").forEach(s => s.classList.remove("active"));
+  const target = document.getElementById("page-" + page);
+  if (target) target.classList.add("active");
+  $$("#nav button").forEach(b => b.classList.toggle("active", b.dataset.page === page));
+  window.scrollTo({top:0, behavior:"smooth"});
+}
+
+$$("#nav button").forEach(btn => {
+  btn.addEventListener("click", () => switchPage(btn.dataset.page));
+});
+
+$$("[data-goto]").forEach(btn => {
+  btn.addEventListener("click", () => switchPage(btn.dataset.goto));
+});
+
+/* ===================== КОНСТРУКТОР ===================== */
+const traitSelect = $("#traitSelect");
+const domMode = $("#domMode");
+const motherSelect = $("#motherGenotype");
+const fatherSelect = $("#fatherGenotype");
+const resultPanel = $("#resultPanel");
+
+function populateTraitSelect(){
+  traitSelect.innerHTML = TRAITS.map(t =>
+    `<option value="${t.id}">${t.name}</option>`
+  ).join("");
+}
+
+function getPossibleGenotypes(trait){
+  const [a1, a2] = trait.alleles;
+  if (trait.id === "bloodGroup"){
+    return ["AA","AO","BB","BO","AB","OO"];
+  }
+  return [a1+a1, a1+a2, a2+a2];
+}
+
+function populateGenotypeSelects(){
+  const trait = getTrait(traitSelect.value);
+  const genotypes = getPossibleGenotypes(trait);
+  const options = genotypes.map(g => `<option value="${g}">${g}</option>`).join("");
+  motherSelect.innerHTML = options;
+  fatherSelect.innerHTML = options;
+  const het = trait.alleles[0] + trait.alleles[1];
+  if (genotypes.includes(het)){
+    motherSelect.value = het;
+    fatherSelect.value = het;
+  }
+}
+
+traitSelect.addEventListener("change", () => populateGenotypeSelects());
+
+function calculate(){
+  const trait = getTrait(traitSelect.value);
+  const mode = domMode.value;
+  const mother = normalizeGenotype(trait, motherSelect.value);
+  const father = normalizeGenotype(trait, fatherSelect.value);
+
+  const [m1, m2] = splitGenotype(trait, mother);
+  const [f1, f2] = splitGenotype(trait, father);
+
+  const gametesM = [m1, m2];
+  const gametesF = [f1, f2];
+
+  const grid = [];
+  for (let i=0;i<2;i++){
+    grid[i] = [];
+    for (let j=0;j<2;j++){
+      const geno = combineAlleles(trait, gametesM[i], gametesF[j]);
+      grid[i][j] = {
+        genotype: geno,
+        phenotype: getPhenotype(trait, geno, mode)
+      };
+    }
+  }
+
+  const genoCount = {};
+  const phenoCount = {};
+  grid.flat().forEach(cell => {
+    genoCount[cell.genotype] = (genoCount[cell.genotype] || 0) + 1;
+    phenoCount[cell.phenotype] = (phenoCount[cell.phenotype] || 0) + 1;
+  });
+
+  renderPunnett(trait, gametesM, gametesF, grid);
+  renderStats(genoCount, phenoCount);
+  renderInterpretation(trait, mother, father, genoCount, phenoCount, mode);
+
+  $("#resultTitle").textContent = `Результат скрещивания: ${mother} × ${father}`;
+  $("#resultSubtitle").textContent = `${trait.name} · ${modeLabel(mode)}`;
+  resultPanel.style.display = "block";
+  resultPanel.scrollIntoView({behavior:"smooth", block:"start"});
+}
+
+function modeLabel(mode){
+  return {
+    complete: "Полное доминирование",
+    incomplete: "Неполное доминирование",
+    codominant: "Кодоминирование"
+  }[mode];
+}
+
+function renderPunnett(trait, gametesM, gametesF, grid){
+  const table = $("#punnettTable");
+  let html = `<tr><th>♀ \\ ♂</th><th>${gametesF[0]}</th><th>${gametesF[1]}</th></tr>`;
+  for (let i=0;i<2;i++){
+    html += `<tr><th>${gametesM[i]}</th>`;
+    for (let j=0;j<2;j++){
+      const cell = grid[i][j];
+      html += `<td>
+        <div class="cell-duo">
+          <span class="genotype">${cell.genotype}</span>
+          <span class="phenotype">${cell.phenotype}</span>
+        </div>
+      </td>`;
+    }
+    html += `</tr>`;
+  }
+  table.innerHTML = html;
+}
+
+function renderStats(genoCount, phenoCount){
+  const gList = $("#genotypeStats");
+  const pList = $("#phenotypeStats");
+  const total = 4;
+
+  gList.innerHTML = Object.entries(genoCount)
+    .sort((a,b) => b[1]-a[1])
+    .map(([k,v]) => `<li><span class="k">${k}</span><span class="v">${v}/${total} (${(v/total*100).toFixed(0)}%)</span></li>`)
+    .join("");
+
+  pList.innerHTML = Object.entries(phenoCount)
+    .sort((a,b) => b[1]-a[1])
+    .map(([k,v]) => `<li><span class="k">${k}</span><span class="v">${v}/${total} (${(v/total*100).toFixed(0)}%)</span></li>`)
+    .join("");
+}
+
+function renderInterpretation(trait, mother, father, genoCount, phenoCount, mode){
+  const total = 4;
+  const genoStr = Object.entries(genoCount)
+    .sort((a,b) => b[1]-a[1])
+    .map(([k,v]) => `${k} — ${v}/${total}`)
+    .join(", ");
+  const phenoStr = Object.entries(phenoCount)
+    .sort((a,b) => b[1]-a[1])
+    .map(([k,v]) => `${k} — ${v}/${total}`)
+    .join(", ");
+
+  let modeText = "";
+  if (mode === "complete"){
+    modeText = "При полном доминировании гетерозигота фенотипически неотличима от доминантной гомозиготы.";
+  } else if (mode === "incomplete"){
+    modeText = "При неполном доминировании гетерозигота имеет промежуточный фенотип, поэтому расщепление по фенотипу совпадает с расщеплением по генотипу.";
+  } else {
+    modeText = "При кодоминировании оба аллеля проявляются в фенотипе независимо, что характерно, например, для групп крови.";
+  }
+
+  $("#interpretation").innerHTML = `
+    <b>Интерпретация.</b> Скрещивание ${mother} × ${father} по признаку «${trait.name}».
+    ${modeText}
+    Расщепление по генотипу: ${genoStr}.
+    Расщепление по фенотипу: ${phenoStr}.
+    ${trait.note ? `<br><span class="muted">Примечание: ${trait.note}</span>` : ""}
+  `;
+}
+
+$("#calcBtn").addEventListener("click", calculate);
+
+$("#clearBtn").addEventListener("click", () => {
+  resultPanel.style.display = "none";
+  $("#scenarioName").value = "";
+  populateGenotypeSelects();
+});
+
+/* ===================== СОХРАНЕНИЕ ===================== */
+const STORAGE_KEY = "genetic_constructor_scenarios_v2";
+
+function loadSaved(){
+  try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || []; }
+  catch(e){ return []; }
+}
+function saveSaved(list){ localStorage.setItem(STORAGE_KEY, JSON.stringify(list)); }
+
+function renderSaved(){
+  const list = loadSaved();
+  const container = $("#savedList");
+  const empty = $("#savedEmpty");
+
+  if (list.length === 0){
+    empty.style.display = "block";
+    container.innerHTML = "";
+    return;
+  }
+  empty.style.display = "none";
+  container.innerHTML = list.map((item, idx) => `
+    <div class="saved-item">
+      <div>
+        <div class="name">${item.name}</div>
+        <div class="meta">${item.traitName} · ${item.mother} × ${item.father} · ${modeLabel(item.mode)}</div>
+      </div>
+      <div class="row">
+        <button class="btn small" data-load="${idx}">Загрузить</button>
+        <button class="btn ghost small" data-del="${idx}">Удалить</button>
+      </div>
+    </div>
+  `).join("");
+
+  container.querySelectorAll("[data-load]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const item = loadSaved()[+btn.dataset.load];
+      if (!item) return;
+      traitSelect.value = item.traitId;
+      populateGenotypeSelects();
+      motherSelect.value = item.mother;
+      fatherSelect.value = item.father;
+      domMode.value = item.mode;
+      $("#scenarioName").value = item.name;
+      calculate();
+    });
+  });
+
+  container.querySelectorAll("[data-del]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const list = loadSaved();
+      list.splice(+btn.dataset.del, 1);
+      saveSaved(list);
+      renderSaved();
+    });
+  });
+}
+
+$("#saveBtn").addEventListener("click", () => {
+  const trait = getTrait(traitSelect.value);
+  const name = $("#scenarioName").value.trim() || `Сценарий ${new Date().toLocaleString("ru-RU")}`;
+  const list = loadSaved();
+  list.unshift({
+    name,
+    traitId: trait.id,
+    traitName: trait.name,
+    mother: motherSelect.value,
+    father: fatherSelect.value,
+    mode: domMode.value
+  });
+  saveSaved(list);
+  renderSaved();
+  $("#scenarioName").value = "";
+});
+
+/* ===================== ПРИМЕРЫ ===================== */
+function renderExamples(){
+  const container = $("#examplesList");
+  container.innerHTML = EXAMPLES.map((ex, idx) => `
+    <div class="example-item" data-example="${idx}">
+      <div class="title">${ex.title}</div>
+      <div class="desc">${ex.desc}</div>
+    </div>
+  `).join("");
+
+  container.querySelectorAll("[data-example]").forEach(el => {
+    el.addEventListener("click", () => {
+      const ex = EXAMPLES[+el.dataset.example];
+      traitSelect.value = ex.traitId;
+      populateGenotypeSelects();
+      motherSelect.value = ex.mother;
+      fatherSelect.value = ex.father;
+      domMode.value = ex.mode;
+      switchPage("constructor");
+      calculate();
+    });
+  });
+}
+
+/* ===================== ИНИЦИАЛИЗАЦИЯ ===================== */
+populateTraitSelect();
+populateGenotypeSelects();
+renderExamples();
+renderSaved();
+</script>
+</body>
+</html>
